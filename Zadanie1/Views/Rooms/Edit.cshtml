@@ -1,0 +1,207 @@
+@model Zadanie1.Models.Room
+
+@{
+    ViewData["Title"] = "Edytuj pokój";
+}
+
+<h1>Edytuj pokój</h1>
+
+<hr />
+<div class="row">
+    <div class="col-md-8">
+        <form asp-action="Edit" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="Id" />
+            
+            <div class="form-group mb-3">
+                <label asp-for="Name" class="control-label"></label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+            
+            <div class="form-group mb-3">
+                <label asp-for="Size" class="control-label"></label>
+                <input asp-for="Size" class="form-control" type="number" step="0.01" />
+                <span asp-validation-for="Size" class="text-danger"></span>
+            </div>
+            
+            <div class="form-group mb-3">
+                <label asp-for="Description" class="control-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+            
+
+            
+            <div class="form-group mb-3">
+                <label asp-for="MeasurementDate" class="control-label"></label>
+                <input asp-for="MeasurementDate" class="form-control" type="date" />
+                <span asp-validation-for="MeasurementDate" class="text-danger"></span>
+            </div>
+            
+            
+            <hr />
+            
+            <!-- Sekcja obrazów pokoju -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>Obrazy pokoju</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Images != null && Model.Images.Any())
+                    {
+                        <div class="row mb-3">
+                            @foreach (var image in Model.Images)
+                            {
+                                <div class="col-md-3 mb-2">
+                                    <div class="card">
+                                        <img src="@image.FilePath" class="card-img-top" alt="@image.OriginalFileName" style="height: 150px; object-fit: cover;">
+                                        <div class="card-body p-2">
+                                            <small class="text-muted">@image.OriginalFileName</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted">Brak obrazów dla tego pokoju.</p>
+                    }
+                    
+                    <div class="form-group">
+                        <label for="images" class="form-label">Dodaj nowe obrazy (JPG, PNG, GIF, BMP)</label>
+                        <input type="file" name="images" id="images" class="form-control" multiple accept=".jpg,.jpeg,.png,.gif,.bmp" />
+                        <div class="form-text">Możesz wybrać wiele plików jednocześnie. Nowe obrazy zostaną dodane do istniejących.</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Sekcja szerokości i długości geograficznych -->
+            <div class="mt-4">
+                <h3>Szerokości i długości geograficzne</h3>
+                
+                @if (TempData["ErrorMessage"] != null)
+                {
+                    <div class="alert alert-danger">
+                        @TempData["ErrorMessage"]
+                    </div>
+                }
+                
+                <button type="button" class="btn btn-success mb-3" id="addCoordinatesBtn">
+                    Dodaj nowe współrzędne geograficzne
+                </button>
+                
+                <div id="coordinatesContainer">
+                    @if (Model.LocationPoints != null && Model.LocationPoints.Any())
+                    {
+                        @foreach (var point in Model.LocationPoints)
+                        {
+                            <div class="card mb-3 coordinate-card">
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-5">
+                                            <div class="form-group">
+                                                <label>Szerokość geograficzna</label>
+                                                <input type="number" name="Latitudes" class="form-control" value="@point.Latitude" step="0.000001" />
+                                            </div>
+                                        </div>
+                                        <div class="col-md-5">
+                                            <div class="form-group">
+                                                <label>Długość geograficzna</label>
+                                                <input type="number" name="Longitudes" class="form-control" value="@point.Longitude" step="0.000001" />
+                                            </div>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <button type="button" class="btn btn-danger mt-4 delete-coordinates" data-id="@point.Id">Usuń</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+                
+                <div id="newCoordinatesTemplate" style="display: none;">
+                    <div class="card mb-3 coordinate-card new-coordinate">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-5">
+                                    <div class="form-group">
+                                        <label>Szerokość geograficzna</label>
+                                        <input type="number" name="Latitudes" class="form-control" step="0.000001" />
+                                    </div>
+                                </div>
+                                <div class="col-md-5">
+                                    <div class="form-group">
+                                        <label>Długość geograficzna</label>
+                                        <input type="number" name="Longitudes" class="form-control" step="0.000001" />
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    <button type="button" class="btn btn-danger mt-4 remove-coordinates">Usuń</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group mt-4">
+                <input type="submit" value="Zapisz" class="btn btn-primary" />
+                <a asp-action="Index" class="btn btn-secondary">Powrót do listy</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <script>
+        $(document).ready(function() {
+            // Dodawanie nowych współrzędnych
+            $("#addCoordinatesBtn").click(function() {
+                var template = $("#newCoordinatesTemplate").html();
+                $("#coordinatesContainer").append(template);
+            });
+            
+            // Usuwanie nowych współrzędnych (które nie zostały jeszcze zapisane)
+            $(document).on("click", ".remove-coordinates", function() {
+                $(this).closest(".coordinate-card").remove();
+            });
+            
+            // Usuwanie istniejących współrzędnych
+            $(document).on("click", ".delete-coordinates", function() {
+                var pointId = $(this).data("id");
+                var card = $(this).closest(".coordinate-card");
+                
+                if (confirm("Czy na pewno chcesz usunąć te współrzędne geograficzne?")) {
+                    $.ajax({
+                        url: "/LocationPoints/DeleteAjax/" + pointId,
+                        type: "POST",
+                        success: function(result) {
+                            if (result.success) {
+                                if (result.roomDeleted) {
+                                    // Pokój został automatycznie usunięty
+                                    alert(result.message);
+                                    window.location.href = "/Rooms"; // Przekieruj do listy pokoi
+                                } else {
+                                    // Tylko punkt został usunięty
+                                    card.remove();
+                                }
+                            } else {
+                                alert("Wystąpił błąd podczas usuwania współrzędnych: " + result.message);
+                            }
+                        },
+                        error: function() {
+                            alert("Wystąpił błąd podczas usuwania współrzędnych.");
+                        }
+                    });
+                }
+            });
+            
+            // Formularz jest już poprawnie skonfigurowany - wszystkie pola są wewnątrz formularza
+        });
+    </script>
+}

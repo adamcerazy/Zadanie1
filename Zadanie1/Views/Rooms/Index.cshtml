@@ -1,0 +1,55 @@
+@model IEnumerable<Zadanie1.Models.Room>
+
+@{
+    ViewData["Title"] = "Moje pokoje";
+}
+
+<h1>Moje pokoje</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Dodaj nowy pokój</a>
+</p>
+
+@if (Model.Any())
+{
+    <div class="row">
+        @foreach (var item in Model)
+        {
+            <div class="col-md-4 mb-4">
+                <div class="card h-100">
+                    <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px; overflow: hidden;">
+                        @if (item.Images != null && item.Images.Any())
+                        {
+                            <img src="@item.Images.First().FilePath" alt="@item.Name" class="img-fluid w-100 h-100" style="object-fit: cover;">
+                        }
+                        else
+                        {
+                            <i class="bi bi-house-door text-muted" style="font-size: 3rem;"></i>
+                        }
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">@item.Name</h5>
+                        <p class="card-text">
+                            <strong>Wielkość:</strong> @item.Size m²<br />
+                            <strong>Data pomiaru:</strong> @item.MeasurementDate.ToShortDateString()
+                        </p>
+                        <p class="card-text text-truncate">@item.Description</p>
+                    </div>
+                    <div class="card-footer">
+                        <div class="btn-group w-100">
+                            <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-outline-primary">Szczegóły</a>
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-outline-secondary">Edytuj</a>
+                            <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-outline-danger">Usuń</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="alert alert-info">
+        Nie masz jeszcze żadnych pokoi. Kliknij "Dodaj nowy pokój", aby utworzyć pierwszy.
+    </div>
+}

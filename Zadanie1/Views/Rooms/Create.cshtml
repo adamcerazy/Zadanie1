@@ -1,0 +1,170 @@
+@model Zadanie1.Models.Room
+
+@{
+    ViewData["Title"] = "Dodaj nowy pokój";
+}
+
+<h1>Dodaj nowy pokój</h1>
+
+<hr />
+<div class="row">
+    <div class="col-md-8">
+        <form asp-action="Create" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            
+            <div class="form-group mb-3">
+                <label asp-for="Name" class="control-label"></label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+            
+            <div class="form-group mb-3">
+                <label asp-for="Size" class="control-label"></label>
+                <input asp-for="Size" class="form-control" type="number" step="0.01" />
+                <span asp-validation-for="Size" class="text-danger"></span>
+            </div>
+            
+            <div class="form-group mb-3">
+                <label asp-for="Description" class="control-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+            
+
+            
+            <div class="form-group mb-3">
+                <label asp-for="MeasurementDate" class="control-label"></label>
+                <input asp-for="MeasurementDate" class="form-control" type="date" />
+                <span asp-validation-for="MeasurementDate" class="text-danger"></span>
+            </div>
+
+            <!-- Sekcja przesyłania obrazów -->
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h5>Obrazy pokoju</h5>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label for="images" class="form-label">Wybierz obrazy (JPG, PNG, GIF, BMP)</label>
+                        <input type="file" name="images" id="images" class="form-control" multiple accept=".jpg,.jpeg,.png,.gif,.bmp" />
+                        <div class="form-text">Możesz wybrać wiele plików jednocześnie. Maksymalny rozmiar pojedynczego pliku: 5MB.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sekcja współrzędnych geograficznych -->
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h5>Współrzędne geograficzne</h5>
+                </div>
+                <div class="card-body">
+                    <div id="coordinatesContainer">
+                        <!-- Pierwszy wiersz współrzędnych -->
+                        <div class="coordinate-row mb-3">
+                            <div class="row">
+                                <div class="col-md-5">
+                                    <label class="form-label">Szerokość geograficzna</label>
+                                    <input type="number" name="Latitudes" class="form-control" step="0.000001" placeholder="np. 52.2297" />
+                                </div>
+                                <div class="col-md-5">
+                                    <label class="form-label">Długość geograficzna</label>
+                                    <input type="number" name="Longitudes" class="form-control" step="0.000001" placeholder="np. 21.0122" />
+                                </div>
+                                <div class="col-md-2 d-flex align-items-end">
+                                    <button type="button" class="btn btn-danger btn-sm remove-coordinate" style="display: none;">Usuń</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" id="addCoordinate" class="btn btn-success btn-sm">Dodaj współrzędne</button>
+                </div>
+            </div>
+            
+            <div class="form-group mt-4">
+                <input type="submit" value="Utwórz" class="btn btn-primary" />
+                <a asp-action="Index" class="btn btn-secondary">Powrót do listy</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <script>
+        $(document).ready(function() {
+            let coordinateCount = 1;
+            
+            // Dodawanie nowych współrzędnych
+            $('#addCoordinate').click(function() {
+                coordinateCount++;
+                const newCoordinateRow = `
+                    <div class="coordinate-row mb-3">
+                        <div class="row">
+                            <div class="col-md-5">
+                                <label class="form-label">Szerokość geograficzna</label>
+                                <input type="number" name="Latitudes" class="form-control" step="0.000001" placeholder="np. 52.2297" />
+                            </div>
+                            <div class="col-md-5">
+                                <label class="form-label">Długość geograficzna</label>
+                                <input type="number" name="Longitudes" class="form-control" step="0.000001" placeholder="np. 21.0122" />
+                            </div>
+                            <div class="col-md-2 d-flex align-items-end">
+                                <button type="button" class="btn btn-danger btn-sm remove-coordinate">Usuń</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                $('#coordinatesContainer').append(newCoordinateRow);
+                updateRemoveButtons();
+            });
+            
+            // Usuwanie współrzędnych
+            $(document).on('click', '.remove-coordinate', function() {
+                $(this).closest('.coordinate-row').remove();
+                coordinateCount--;
+                updateRemoveButtons();
+            });
+            
+            // Aktualizacja widoczności przycisków usuwania
+            function updateRemoveButtons() {
+                const rows = $('.coordinate-row');
+                if (rows.length > 1) {
+                    $('.remove-coordinate').show();
+                } else {
+                    $('.remove-coordinate').hide();
+                }
+            }
+
+            // Walidacja formularza przed wysłaniem - sprawdza czy pary współrzędnych są kompletne
+            document.querySelector('form').addEventListener('submit', function(e) {
+                const latitudeInputs = document.querySelectorAll('input[name="Latitudes"]');
+                const longitudeInputs = document.querySelectorAll('input[name="Longitudes"]');
+                
+                let hasIncompleteCoordinates = false;
+                
+                // Sprawdź czy każda para współrzędnych jest kompletna (albo oba puste, albo oba wypełnione)
+                for (let i = 0; i < latitudeInputs.length; i++) {
+                    const latValue = latitudeInputs[i].value.trim();
+                    const lngValue = longitudeInputs[i].value.trim();
+                    
+                    // Jeśli jedno pole jest wypełnione, a drugie puste - to błąd
+                    if ((latValue !== '' && lngValue === '') || (latValue === '' && lngValue !== '')) {
+                        hasIncompleteCoordinates = true;
+                        latitudeInputs[i].style.borderColor = 'red';
+                        longitudeInputs[i].style.borderColor = 'red';
+                    } else {
+                        latitudeInputs[i].style.borderColor = '';
+                        longitudeInputs[i].style.borderColor = '';
+                    }
+                }
+                
+                if (hasIncompleteCoordinates) {
+                    e.preventDefault();
+                    alert('Każda para współrzędnych musi być kompletna (szerokość i długość) lub całkowicie pusta.');
+                    return false;
+                }
+            });
+        });
+    </script>
+}

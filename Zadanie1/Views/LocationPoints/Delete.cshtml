@@ -1,0 +1,44 @@
+@model Zadanie1.Models.LocationPoint
+
+@{
+    ViewData["Title"] = "Usuń punkt lokacji";
+}
+
+<h1>Usuń punkt lokacji</h1>
+
+<h3>Czy na pewno chcesz usunąć ten punkt lokacji?</h3>
+<div>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.Name)
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Name)
+        </dd>
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.Latitude)
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Latitude)
+        </dd>
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.Longitude)
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Longitude)
+        </dd>
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.Description)
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Description)
+        </dd>
+    </dl>
+    
+    <form asp-action="Delete">
+        <input type="hidden" asp-for="Id" />
+        <input type="submit" value="Usuń" class="btn btn-danger" />
+        <a asp-controller="Rooms" asp-action="Details" asp-route-id="@Model.RoomId" class="btn btn-secondary">Powrót</a>
+    </form>
+</div>

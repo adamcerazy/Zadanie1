@@ -1,0 +1,42 @@
+@model Zadanie1.Models.Room
+
+@{
+    ViewData["Title"] = "Usuń pokój";
+}
+
+<h1>Usuń pokój</h1>
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["ErrorMessage"]
+    </div>
+}
+
+<div class="alert alert-danger">
+    <h3>Czy na pewno chcesz usunąć ten pokój?</h3>
+    <p>Ta operacja jest nieodwracalna.</p>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h4>@Model.Name</h4>
+        <hr />
+        <dl class="row">
+            <dt class="col-sm-3">Wielkość</dt>
+            <dd class="col-sm-9">@Model.Size m²</dd>
+            
+            <dt class="col-sm-3">Data pomiaru</dt>
+            <dd class="col-sm-9">@Model.MeasurementDate.ToShortDateString()</dd>
+            
+            <dt class="col-sm-3">Opis</dt>
+            <dd class="col-sm-9">@(string.IsNullOrEmpty(Model.Description) ? "Brak opisu" : Model.Description)</dd>
+        </dl>
+    </div>
+</div>
+
+<form asp-action="Delete">
+    <input type="hidden" asp-for="Id" />
+    <input type="submit" value="Usuń" class="btn btn-danger" />
+    <a asp-action="Index" class="btn btn-secondary">Powrót do listy</a>
+</form>
